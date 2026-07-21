@@ -2,6 +2,13 @@
 
 A simple **Employee Management REST API** built using **Spring Boot**, following the **Layered Architecture** design pattern. This project demonstrates CRUD operations, DTO mapping, RESTful API design, and in-memory database integration using H2.
 
+
+## Live Demo
+
+- **Swagger UI:** https://employee-management-system-qyu3.onrender.com/swagger-ui/index.html
+- **OpenAPI Specification:** https://employee-management-system-qyu3.onrender.com/v3/api-docs
+
+
 ## Features
 
 - Create a new employee

@@ -6,6 +6,7 @@ import com.cognizant.EmpManagement.dto.UpdateEmployeeDto;
 import com.cognizant.EmpManagement.service.EmployeeService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -28,7 +29,8 @@ public class StudentController {
     // create emp
     @Operation(summary = "Create an Employee")
     @PostMapping("")
-    public ResponseEntity<EmployeeResponseDto> createEmployee(@RequestBody CreateEmployeeDto employeeReqBody) {
+    public ResponseEntity<EmployeeResponseDto> createEmployee(
+            @Valid @RequestBody CreateEmployeeDto employeeReqBody) {
 
         EmployeeResponseDto createdEmp = service.createEmployee(employeeReqBody);
 
@@ -64,7 +66,7 @@ public class StudentController {
     @PutMapping("/{id}")
     public ResponseEntity<EmployeeResponseDto> updateEmployee(
             @PathVariable("id") Long id,
-            @RequestBody UpdateEmployeeDto employeeReqBody
+            @Valid @RequestBody UpdateEmployeeDto employeeReqBody
     ) {
         EmployeeResponseDto updatedEmp = service.updateEmployee(id, employeeReqBody);
 

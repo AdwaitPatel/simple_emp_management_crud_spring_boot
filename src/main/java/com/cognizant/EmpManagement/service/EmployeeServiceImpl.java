@@ -4,6 +4,9 @@ import com.cognizant.EmpManagement.dto.CreateEmployeeDto;
 import com.cognizant.EmpManagement.dto.EmployeeResponseDto;
 import com.cognizant.EmpManagement.dto.UpdateEmployeeDto;
 import com.cognizant.EmpManagement.entity.Employee;
+import com.cognizant.EmpManagement.exception.BadRequestException;
+import com.cognizant.EmpManagement.exception.DuplicateResourceException;
+import com.cognizant.EmpManagement.exception.ResourceNotFoundException;
 import com.cognizant.EmpManagement.mapper.EmployeeMapper;
 import com.cognizant.EmpManagement.repository.EmployeeRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +33,14 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Override
     public EmployeeResponseDto createEmployee(CreateEmployeeDto dto) {
 
+        if(employeeRepository.existsByEmail(dto.getEmail())){
+            throw new DuplicateResourceException("Email already exists");
+        }
+
+        if(dto.getSalary() < 0){
+            throw new BadRequestException("Salary cannot be negative");
+        }
+
         Employee employee = employeeMapper.toEntity(dto);
         Employee savedEmp = employeeRepository.save(employee);
         return employeeMapper.toResponseDto(savedEmp);
@@ -39,8 +50,10 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Override
     public EmployeeResponseDto getEmployeeById(Long id) {
        Employee emp = employeeRepository
-                .findById(id)
-                .orElseThrow(() -> new RuntimeException("ID not found"));
+               .findById(id)
+               .orElseThrow(() ->
+                       new ResourceNotFoundException(
+                               "Employee with id " + id + " doesn't exist"));
 
        return employeeMapper.toResponseDto(emp);
     }
@@ -60,9 +73,15 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Override
     public EmployeeResponseDto updateEmployee(Long id, UpdateEmployeeDto employee) {
 
+        if(employee.getSalary() < 0){
+            throw new BadRequestException("Salary cannot be negative");
+        }
+
         Employee existingEmployee = employeeRepository
                 .findById(id)
-                .orElseThrow(() -> new RuntimeException("ID not found"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Employee with id " + id + " doesn't exist"));
 
         employeeMapper.updateEntity(employee, existingEmployee);
 
@@ -75,7 +94,9 @@ public class EmployeeServiceImpl implements EmployeeService {
     public Boolean deleteEmployee(Long id) {
         Employee existingEmployee = employeeRepository
                 .findById(id)
-                .orElseThrow(() -> new RuntimeException("ID not found"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Employee with id " + id + " doesn't exist"));
 
         employeeRepository.deleteById(id);
         return true;
